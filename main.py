@@ -5,6 +5,7 @@ import re
 import glob
 import subprocess
 import json
+import time
 import config
 import utils
 
@@ -125,22 +126,25 @@ def download_transcripts_from_csv(input_csv):
     
     # yt-dlp configuration tailored for subtitles only
     ydl_opts = {
-        'skip_download': True,        # Do NOT download the video
-        'writesubtitles': True,       # Download manual subtitles
-        'writeautomaticsub': True,    # If no manual, download generated ones
-        'subtitleslangs': ['en.*'],   # Grab any English variant (en, en-US, en-GB)
-        'subtitlesformat': 'vtt',     # Text format
-        'outtmpl': f'{temp_dir}/%(id)s.%(ext)s',
-        'quiet': True,                # Hide console noise
-        'no_warnings': True,
-        # === ANTI-BAN: Add delays between requests to prevent YouTube rate-limits ===
-        'sleep_interval': 3,
-        'max_sleep_interval': 7,
+        'skip_download': True,                        # Do NOT download the video file
+        'writesubtitles': True,                       # Download manual subtitles if available
+        'writeautomaticsub': True,                    # Fallback to auto-generated subtitles if manual are missing
+        'subtitleslangs': ['en.*'],                   # Grab any English variant (en, en-US, en-GB)
+        'subtitlesformat': 'vtt',                     # Use WebVTT format for easy text parsing
+        'outtmpl': f'{temp_dir}/%(id)s.%(ext)s',       # Template for output file naming
+        'quiet': True,                                # Hide console noise and standard output
+        'no_warnings': True,                          # Suppress non-critical warnings
+        'sleep_interval': 5,                          # Minimum sleep time in seconds between requests to avoid bans
+        'max_sleep_interval': 10,                     # Maximum sleep time in seconds between requests
+        'download_archive': 'archive_downloads.txt', # Skip videos that have already been successfully processed
+        'user_agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36'  # Mimic a standard web browser to bypass bot detection
     }
     
     with yt_dlp.YoutubeDL(ydl_opts) as ydl:
         for idx, video in enumerate(videos, 1):
             try:
+                time.sleep(7)
+
                 # 1. Clean old temp files if any remained
                 for f in glob.glob(f"{temp_dir}/{video['id']}*"):
                     os.remove(f)
