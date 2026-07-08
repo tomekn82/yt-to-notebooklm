@@ -6,7 +6,7 @@ import re
 import shutil
 import subprocess
 import time
-from datetime import datetime
+from datetime import datetime, timedelta
 
 import yt_dlp
 
@@ -30,9 +30,38 @@ class QuietLogger:
         pass
 
 
+def cleanup_old_logs(log_dir, retention_days):
+    """Remove log files older than the configured retention period."""
+    if not os.path.exists(log_dir):
+        return
+
+    try:
+        retention_days = int(retention_days)
+    except (TypeError, ValueError):
+        retention_days = 30
+
+    if retention_days < 0:
+        retention_days = 0
+
+    cutoff_time = datetime.now() - timedelta(days=retention_days)
+    cutoff_timestamp = cutoff_time.timestamp()
+
+    for entry in os.listdir(log_dir):
+        entry_path = os.path.join(log_dir, entry)
+        if os.path.isdir(entry_path):
+            continue
+        if entry.startswith("run_") and entry.endswith(".log"):
+            try:
+                if os.path.getmtime(entry_path) < cutoff_timestamp:
+                    os.remove(entry_path)
+            except OSError:
+                continue
+
+
 def setup_log_file(log_dir="logs"):
     """Create a daily log file for run diagnostics."""
     os.makedirs(log_dir, exist_ok=True)
+    cleanup_old_logs(log_dir, getattr(config, "LOG_RETENTION_DAYS", 30))
     today = datetime.now().strftime("%Y-%m-%d")
     log_path = os.path.join(log_dir, f"run_{today}.log")
     return log_path

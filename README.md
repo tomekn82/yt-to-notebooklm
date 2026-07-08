@@ -50,6 +50,7 @@ Edit config.py and set the main runtime options:
 - RATE_LIMIT_BACKOFF_SECONDS — how long to wait after a rate-limit response.
 - MAX_RETRIES — how many times to retry a failed subtitle download.
 - MAX_CONSECUTIVE_RATE_LIMIT_ERRORS — stop processing after this many consecutive rate-limit errors.
+- LOG_RETENTION_DAYS - how many days of log files to keep before old ones are deleted
 
 For quick smoke tests, you can also use the optional environment variable:
 ```powershell

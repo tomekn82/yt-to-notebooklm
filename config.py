@@ -22,3 +22,6 @@ MAX_RETRIES = 2
 
 # Stop processing after this many consecutive rate-limit errors
 MAX_CONSECUTIVE_RATE_LIMIT_ERRORS = 3
+
+# Keep log files for this many days and delete older ones
+LOG_RETENTION_DAYS = 30
