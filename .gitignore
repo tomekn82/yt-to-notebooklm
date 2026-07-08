@@ -9,9 +9,13 @@ __pycache__/
 *$py.class
 
 # Pliki generowane przez nasz projekt
-temp_subs/
+temp_subs/*
+!temp_subs/.gitkeep
+logs/*
+!logs/.gitkeep
 *.pdf
 *.csv
+[0-9][0-9][0-9][0-9]-[0-9][0-9]-[0-9][0-9]_*/
 
 # Ustawienia edytora VS Code
 .vscode/

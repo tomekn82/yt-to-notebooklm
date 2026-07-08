@@ -1,61 +1,86 @@
 # 📚 yt-to-notebooklm
 
-An automated Python scraper that extracts transcripts (subtitles) from all videos on a given YouTube channel and converts them into highly optimized PDF files, specifically tailored to bypass Google NotebookLM (and other RAG LLMs) source limits.
+An automated Python tool that scans a YouTube channel, builds a video database, downloads subtitles, cleans the transcript text, and generates PDF files that are ready to use with NotebookLM and other RAG-based workflows.
 
-## 🎯 The Problem
-Google NotebookLM is a fantastic tool for analyzing YouTube content, but it has a **strict limit on the number of sources** you can attach to a single notebook. What if you want to feed the AI with knowledge from an entire channel containing 300, 500, or 800 videos? Manually pasting links is impossible and quickly exhausts your quotas.
+## 🎯 What this project does
+This project helps you work with an entire YouTube channel without manually pasting links one by one.
 
-**This tool solves that exact problem:**
-Instead of dealing with dozens of individual links, the script fetches full transcripts from the entire channel, cleans them of timestamps, and merges them into dense, text-only PDF files. It automatically chunks the output so that no single PDF exceeds NotebookLM's word limit (approx. 500,000 words per document).
+The current workflow is:
+1. Scan a channel and collect video metadata.
+2. Save a CSV database with video ID, title, publish date, and link.
+3. Download subtitles for the listed videos.
+4. Clean the transcript text.
+5. Generate PDF chunks for later use in NotebookLM.
 
-Now you can fit hundreds of hours of YouTube knowledge into just a few PDF files!
+## ✨ Current capabilities
+The implementation already includes:
+- building or updating a CSV file with video metadata,
+- downloading subtitles and generating PDFs,
+- creating dated output folders for generated PDFs,
+- writing daily logs to the logs folder,
+- a quick-test mode controlled by the environment variable YT_TO_NOTEBOOKLM_MAX_ENTRIES,
+- graceful handling of videos that do not provide usable metadata.
 
-## ✨ Key Features
-- **100% Automated:** Just provide a single YouTube channel link in the config file. The script handles the rest.
-- **No Google API Keys Required:** Powered by the robust `yt-dlp` engine, completely bypassing YouTube Data API quotas and developer setups.
-- **CSV Database Generation:** Before downloading subtitles, it creates a clean `.csv` database containing the Video ID, Title, Upload Date, and direct URL for every video.
-- **Smart Text Cleaning (VTT to TXT):** Raw subtitle files are instantly stripped of HTML tags, invisible characters, and timestamps (`00:00:01.000`), leaving only meaningful text.
-- **Auto-Chunking & Encoding Safe:** Generates paginated PDFs with safe encoding configurations, preventing crashes caused by special or non-ASCII characters.
-
-## 🚀 Installation & Usage
+## 🚀 Installation
 
 ### 1. Clone the repository
 ```bash
-git clone [https://github.com/YOUR_USERNAME/yt-to-notebooklm.git](https://github.com/YOUR_USERNAME/yt-to-notebooklm.git)
+git clone https://github.com/YOUR_USERNAME/yt-to-notebooklm.git
 cd yt-to-notebooklm
 ```
 
-### 2. Set up a virtual environment (Recommended)
+### 2. Create a virtual environment
 ```bash
-# Windows
 python -m venv .venv
 .venv\Scripts\activate
-
-# macOS / Linux
-python3 -m venv .venv
-source .venv/bin/activate
 ```
 
 ### 3. Install dependencies
-The project is incredibly lightweight, requiring only two main libraries:
 ```bash
 pip install -r requirements.txt
 ```
 
-### 4. Configuration
-Open `config.py` and replace the `YOUTUBE_CHANNEL_URL` variable with the link to your target channel.
-*Pro-tip: It works best with the direct link to the videos tab, e.g., `https://www.youtube.com/@ChannelName/videos`*
+## ⚙️ Configuration
+Edit config.py and set the main runtime options:
+- YOUTUBE_CHANNEL_URL — the YouTube channel or videos page to scan.
+- CSV_OUTPUT_NAME — the name of the generated CSV file.
+- MAX_WORDS_PER_PDF — the maximum number of words stored in one PDF chunk.
+- SUBTITLE_LANGUAGE — the preferred subtitle language, for example en.* or pl.*.
+- REQUEST_DELAY_SECONDS — delay between requests to reduce throttling.
+- RATE_LIMIT_BACKOFF_SECONDS — how long to wait after a rate-limit response.
+- MAX_RETRIES — how many times to retry a failed subtitle download.
+- MAX_CONSECUTIVE_RATE_LIMIT_ERRORS — stop processing after this many consecutive rate-limit errors.
 
-### 5. Run the Engine
-Once configured, simply execute the main script:
+For quick smoke tests, you can also use the optional environment variable:
+```powershell
+$env:YT_TO_NOTEBOOKLM_MAX_ENTRIES = "5"
+```
+
+## ▶️ Running the project
 ```bash
 python main.py
 ```
 
-The script will create a hidden temporary folder, process the channel video by video, and once finished, leave a compiled CSV database and ready-to-use PDF chunks in your root directory.
+The script will:
+1. create or update video_database.csv,
+2. download subtitles for the listed videos,
+3. save PDF files into a dated output folder,
+4. write diagnostics to the logs folder.
 
-## ⚙️ Requirements
+## 📁 Output files
+After a run, you can expect:
+- video_database.csv
+- PDF files in a dated folder such as 2026-07-08_channelname
+- log files in the logs folder
+- temporary subtitle files in temp_subs during processing
+
+## 🧪 Quick test mode
+If you want to test the CSV step without processing the full channel, set the environment variable above and run the script. This will limit the number of rows written to the CSV.
+
+## 📦 Requirements
 - Python 3.8+
+- yt-dlp
+- fpdf2
 
 ## 📝 License
-This project is licensed under the MIT License. Feel free to use, modify, and distribute!
+This project is licensed under the MIT License.
